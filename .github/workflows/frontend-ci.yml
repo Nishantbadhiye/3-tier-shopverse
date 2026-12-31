@@ -41,8 +41,59 @@ jobs:
             -w /repo \
             ghcr.io/gitleaks/gitleaks:latest \
             detect --source . --no-git --redact --exit-code 1
-
-
-
+# RUN unit test case
+      - name: Frontend unit tests
+        run: npm run test
+# Build Frontend 
       - name: Build frontend
         run: npm run build
+
+# Scan frontend filesystem
+      - name: Scan frontend filesystem
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: frontend/
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+
+ # Build Docker image 
+      - name: Build frontend Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          file: frontend/Dockerfile
+          push: false
+          load: true
+          tags: shopverse-frontend:${{ github.sha }}
+
+# Scan Docker image 
+      - name: Scan frontend Docker image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: shopverse-frontend:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+
+
+# PUSH Docker image to Nexus 
+      - name: Login to Nexus Docker Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ vars.NEXUS_REGISTRY }}
+          username: ${{ secrets.NEXUS_USER }}
+          password: ${{ secrets.NEXUS_PASS }}
+
+      - name: Push frontend image to Nexus
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          file: frontend/Dockerfile
+          push: true
+          tags: ${{ vars.NEXUS_REGISTRY }}/shopverse-frontend:${{ github.sha }}
+          
+          
+
+        
