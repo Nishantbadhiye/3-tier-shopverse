@@ -1,17 +1,16 @@
-FROM node:18-alpine AS builder
+FROM nginx:1.31.6-alpine3.24-slim
 
-WORKDIR /app
+RUN apk update && apk upgrade --no-cache
 
-COPY . .
+RUN rm /etc/nginx/conf.d/default.conf
 
-RUN npm install
-RUN npm run build
+COPY nginx.conf /etc/nginx/nginx.conf
+COPY dist /usr/share/nginx/html
 
-FROM nginx:alpine
+RUN chown -R nginx:nginx /var/cache/nginx
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=builder /app/dist /usr/share/nginx/html
+USER nginx
 
-EXPOSE 80
+EXPOSE 8080
 
 CMD ["nginx", "-g", "daemon off;"]
