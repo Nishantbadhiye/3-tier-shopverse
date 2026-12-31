@@ -80,6 +80,14 @@ jobs:
 
 
 # PUSH Docker image to Nexus 
+
+      - name: Login to Nexus Docker Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ vars.NEXUS_REGISTRY }}
+          username: ${{ secrets.NEXUS_USER }}
+          password: ${{ secrets.NEXUS_PASS }}
+
       - name: Build and push frontend image to Nexus
         uses: docker/build-push-action@v6
         with:
