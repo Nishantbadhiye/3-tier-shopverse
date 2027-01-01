@@ -1,5 +1,5 @@
 
-name: Shopverse Backend CI
+name: Shopverse Backend CD
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ on:
       - main
     paths:
       - 'backend/**'
-      - '.github/workflows/backend-ci.yml'
+      - '.github/workflows/backend-cd.yml'
 
   pull_request:
     branches:
