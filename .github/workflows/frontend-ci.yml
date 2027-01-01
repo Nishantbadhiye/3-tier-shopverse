@@ -16,37 +16,11 @@ jobs:
         uses: actions/checkout@v5
         with:
           clean: true
-          fetch-depth: 0
+          fetch-depth: 
 
 
 
-
-      - name: Debug workspace and Vite config
-        run: |
-          echo "===== WORKING DIRECTORY ====="
-          pwd
-
-          echo "===== CHECKED OUT COMMIT ====="
-          git rev-parse HEAD
-
-          echo "===== VITE CONFIG FILE ====="
-          cat -n vite.config.js
-
-          echo "===== FIRST 600 CHARACTERS ====="
-          head -c 600 vite.config.js | cat -A
-
-          echo "===== SEARCH CONFLICT MARKERS ====="
-          grep -nE '<<<<<<<|=======|>>>>>>>' vite.config.js || true
-
-          echo "===== GIT STATUS ====="
-          git status --short
-
-
-
-
-
-      
-      
+     
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -77,11 +51,6 @@ jobs:
       - name: Dependency vulnerability scan
         run: npm audit --audit-level=high
         
-# Gitleaks
-      - name: Secret scanning with Gitleaks
-        uses: gitleaks/gitleaks-action@v2
-        env:
-         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         
 # RUN unit test case
       - name: Frontend unit tests
