@@ -134,7 +134,7 @@ jobs:
   deploy:
     name: Deploy Backend Container
     runs-on: self-hosted
-    needs: docker-push
+    needs:  backend-build
 
     steps:
       - name: Login to Nexus
