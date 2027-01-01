@@ -146,8 +146,17 @@ jobs:
             -p 3000:80 \
             ${{ vars.NEXUS_REGISTRY }}/shopverse-frontend:${{ github.sha }}
 
-      - name: Verify Deployment
+      - name: Frontend Smoke Test
         run: |
+          echo "Checking running containers..."
           docker ps
-          curl -f http://localhost:3000
-  
+
+          echo "Checking frontend HTTP response..."
+          curl --retry 10 \
+          --retry-delay 5 \
+          --retry-connrefused \
+          --fail \
+          --show-error \
+          http://localhost:3000
+
+          echo "Frontend smoke test passed!"
