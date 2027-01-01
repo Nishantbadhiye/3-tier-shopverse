@@ -51,10 +51,17 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
-         node-version: "20"
+         node-version: "24"
          cache: npm
          cache-dependency-path: frontend/package-lock.json
 
+      - name: Verify Node and npm versions
+        run: |
+          node --version
+          npm --version
+          npm ls undici
+
+      
       - name: Configure npm registry
         run: npm config set registry https://registry.npmjs.org/
 
