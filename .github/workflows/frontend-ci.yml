@@ -123,7 +123,7 @@ jobs:
    deploy:
     name: Deploy Frontend Container
     runs-on: self-hosted
-    needs: docker-push
+    needs:  frontend-build
 
     steps:
       - name: Login to Nexus
