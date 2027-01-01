@@ -14,6 +14,39 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          clean: true
+          fetch-depth: 0
+
+
+
+
+      - name: Debug workspace and Vite config
+        run: |
+          echo "===== WORKING DIRECTORY ====="
+          pwd
+
+          echo "===== CHECKED OUT COMMIT ====="
+          git rev-parse HEAD
+
+          echo "===== VITE CONFIG FILE ====="
+          cat -n vite.config.js
+
+          echo "===== FIRST 600 CHARACTERS ====="
+          head -c 600 vite.config.js | cat -A
+
+          echo "===== SEARCH CONFLICT MARKERS ====="
+          grep -nE '<<<<<<<|=======|>>>>>>>' vite.config.js || true
+
+          echo "===== GIT STATUS ====="
+          git status --short
+
+
+
+
+
+      
+      
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
