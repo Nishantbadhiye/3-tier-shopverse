@@ -114,10 +114,7 @@ jobs:
           push: true
           tags: ${{ vars.NEXUS_REGISTRY }}/shopverse-frontend:${{ github.sha }}
 
-
-
-
-
+### DEPLOYMENT DOCKER 
 
   deploy:
     name: Deploy Frontend
@@ -130,7 +127,7 @@ jobs:
         with:
           registry: ${{ vars.NEXUS_REGISTRY }}
           username: ${{ secrets.NEXUS_USER }}
-          password: ${{ secrets.NEXUS_PASSWORD }}
+          password: ${{ secrets.NEXUS_PASS }}
 
       - name: Pull Frontend Image
         run: |
