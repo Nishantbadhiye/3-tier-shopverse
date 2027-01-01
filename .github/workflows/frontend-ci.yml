@@ -17,9 +17,6 @@ jobs:
         with:
           clean: true
           fetch-depth: 
-
-
-
      
 
       - name: Setup Node.js
@@ -120,7 +117,7 @@ jobs:
 
 
 
-   deploy:
+  deploy:
     name: Deploy Frontend Container
     runs-on: self-hosted
     needs:  frontend-build
