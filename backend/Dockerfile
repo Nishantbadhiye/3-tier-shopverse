@@ -1,4 +1,4 @@
-FROM golang:1.24-alpine AS builder
+FROM golang:1.26.12-alpine AS builder
 
 WORKDIR /app
 
@@ -8,7 +8,7 @@ RUN go mod download
 
 COPY . .
 
-RUN CGO_ENABLED=0 GOOS=linux go build -o shopverse-api ./cmd/main.go
+RUN  go build -o shopverse-api ./cmd/main.go
 
 FROM gcr.io/distroless/static-debian12
 
