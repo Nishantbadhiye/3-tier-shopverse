@@ -116,3 +116,45 @@ jobs:
           file: frontend/Dockerfile
           push: true
           tags: ${{ vars.NEXUS_REGISTRY }}/shopverse-frontend:${{ github.sha }}
+
+
+
+
+   deploy:
+    name: Deploy Frontend Container
+    runs-on: self-hosted
+    needs: docker-push
+
+    steps:
+      - name: Login to Nexus
+        run: |
+          echo "${{ secrets.NEXUS_PASSWORD }}" | docker login \
+            "${{ vars.NEXUS_REGISTRY }}" \
+            -u "${{ secrets.NEXUS_USER }}" \
+            --password-stdin
+
+      - name: Pull Frontend Image
+        run: |
+          docker pull "${{ vars.NEXUS_REGISTRY }}/shopverse-frontend:${{ github.sha }}"
+
+      - name: Stop Existing Frontend Container
+        run: |
+          docker stop shopverse-frontend || true
+          docker rm shopverse-frontend || true
+
+      - name: Run Frontend Container
+        run: |
+          docker run -d \
+            --name shopverse-frontend \
+            --restart unless-stopped \
+            -p 3000:80 \
+            "${{ vars.NEXUS_REGISTRY }}/shopverse-frontend:${{ github.sha }}"
+
+      - name: Verify Frontend Deployment
+        run: |
+          docker ps
+          docker logs --tail 50 shopverse-frontend
+
+      - name: Test Frontend
+        run: |
+          curl -f http://localhost:3000         
