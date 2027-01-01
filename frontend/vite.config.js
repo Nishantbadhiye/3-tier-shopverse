@@ -1,7 +1,4 @@
-<<<<<<< HEAD
 
-=======
->>>>>>> ccd98538 (fix code coverage)
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
