@@ -1,0 +1,7 @@
+# Kubernetes credentials
+Kubernetes-Manifests-file/Database/secrets.yaml
+
+# Local environment secrets
+.env
+.env.*
+!.env.example
