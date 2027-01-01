@@ -1,0 +1,86 @@
+
+name: Shopverse Backend CI
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+
+jobs:
+  backend-build:
+    name: Backend Build and Test
+    runs-on: self-hosted
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      # 1. Checkout source code
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      # 2. Install Go version from go.mod
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: backend/go.mod
+          cache: true
+          cache-dependency-path: backend/go.sum
+
+      # 3. Verify Go installation
+      - name: Verify Go
+        run: |
+          go version
+          go env GOMOD
+
+      # 4. Download dependencies
+      - name: Download dependencies
+        run: go mod download
+
+      # 5. Verify dependencies
+      - name: Verify Go modules
+        run: go mod verify
+
+      # 6. Check formatting
+      - name: Check Go formatting
+        run: |
+          if [ -n "$(gofmt -l .)" ]; then
+            echo "Go formatting issues found:"
+            gofmt -l .
+            exit 1
+          fi
+
+      # 7. Static analysis
+      - name: Run Go Vet
+        run: go vet ./...
+
+      # 8. Run unit tests
+      - name: Run Go tests
+        run: go test -v -race ./...
+
+      # 9. Build backend binary
+      - name: Build backend
+        run: |
+          mkdir -p dist
+          go build -v -o dist/shopverse-backend ./cmd
+
+      # 10. Upload build artifact
+      - name: Upload backend artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: shopverse-backend
+          path: backend/dist/shopverse-backend
+          if-no-files-found: error
+          retention-days: 7
