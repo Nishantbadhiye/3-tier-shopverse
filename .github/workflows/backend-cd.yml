@@ -126,4 +126,44 @@ jobs:
           file: backend/Dockerfile
           push: true
           tags: ${{ vars.NEXUS_REGISTRY }}/shopverse-backend:${{ github.sha }}
+
+
+
+
+
+  deploy:
+    name: Deploy Backend Container
+    runs-on: self-hosted
+    needs: docker-push
+
+    steps:
+      - name: Login to Nexus
+        run: |
+          echo "${{ secrets.NEXUS_PASSWORD }}" | docker login \
+            "${{ vars.NEXUS_REGISTRY }}" \
+            -u "${{ secrets.NEXUS_USER }}" \
+            --password-stdin
+
+      - name: Pull Backend Image
+        run: |
+          docker pull "${{ vars.NEXUS_REGISTRY }}/shopverse-backend:${{ github.sha }}"
+
+      - name: Stop Existing Container
+        run: |
+          docker stop shopverse-backend || true
+          docker rm shopverse-backend || true
+
+      - name: Run Backend Container
+        run: |
+          docker run -d \
+            --name shopverse-backend \
+            --restart unless-stopped \
+            -p 9091:9091 \
+            "${{ vars.NEXUS_REGISTRY }}/shopverse-backend:${{ github.sha }}"
+
+      - name: Verify Deployment
+        run: |
+          docker ps
+          docker logs --tail 50 shopverse-backend
+          
           
